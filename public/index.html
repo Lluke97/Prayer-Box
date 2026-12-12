@@ -531,24 +531,24 @@
   // ---------- PPT export ----------
   var exportBtn = document.getElementById('disp-export-btn');
   var exportMsg = document.getElementById('disp-export-msg');
-  var downloadsCap = null;
-  (function initDownloads(){
-    if(!(window.claude && window.claude.use)) return;
-    window.claude.use('downloads').then(function(cap){
-      downloadsCap = cap;
-      if(exportBtn) exportBtn.style.display = cap ? 'inline-flex' : 'none';
-    }).catch(function(){ downloadsCap = null; });
-  })();
+  if(exportBtn) exportBtn.style.display = 'inline-flex';
 
   function setExportMsg(text){
     if(exportMsg) exportMsg.textContent = text;
   }
 
+  function downloadBlob(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+
   async function exportWeekToPptx(){
-    if(!downloadsCap){
-      setExportMsg('지금은 다운로드를 쓸 수 없어요');
-      return;
-    }
     if(typeof PptxGenJS === 'undefined'){
       setExportMsg('PPT 라이브러리를 불러오지 못했어요');
       return;
@@ -622,7 +622,7 @@
 
       var blob = await pptx.write({ outputType:'blob' });
       var fname = '중보기도_' + label.replace(/[^0-9]/g,'').slice(0,8) + '.pptx';
-      await downloadsCap.save({ filename: fname, data: blob });
+      downloadBlob(blob, fname);
       setExportMsg('다운로드 완료 🙏');
     }catch(err){
       setExportMsg('다운로드에 실패했어요');
