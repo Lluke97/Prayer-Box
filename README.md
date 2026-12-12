@@ -6,3 +6,9 @@
 - 제출 화면 / 디스플레이(슬라이드쇼) 화면 두 가지 뷰 제공 (`#submit`, `#display`)
 - 디스플레이 화면에서 해당 주 기도제목을 PPT(.pptx)로 내보내기 가능
 - 현재는 브라우저 localStorage 기반 프로토타입입니다 (기기 간 실시간 동기화는 아직 지원하지 않음).
+
+## 배포 구조 (GitHub + Railway)
+
+- `server.js` : Express 서버. `/api/prayers`로 기도제목을 저장/조회/삭제.
+- `public/index.html` : 제출 화면(`#submit`) + 디스플레이 화면(`#display`), 서버 API를 폴링(4초)해서 여러 기기 간 동기화.
+- 데이터는 `DATA_DIR` 환경변수 경로(JSON 파일)에 저장됩니다. Railway에서는 볼륨을 마운트하고 `DATA_DIR`을 그 경로로 지정해야 재배포 후에도 데이터가 유지됩니다.

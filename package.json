@@ -1,0 +1,15 @@
+{
+  "name": "prayer-box",
+  "version": "1.0.0",
+  "description": "주섬주섬 청년부 중보기도 수집 + 예배중 프로젝션 디스플레이",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
