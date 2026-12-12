@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>주섬주섬 청년부 중보기도</title>
 <meta name="claude:search" content="주섬주섬 청년부를 위한 중보기도 신청 사이트. 청년부원이 이름을 적거나 익명으로 기도제목을 올리고, 예배/모임 중 큰 화면에 한 장씩 넘기며 띄우는 디스플레이 화면도 있다. 따뜻한 베이지·네이비 톤의 차분한 디자인, 카드가 한 장씩 넘어가는 슬라이드쇼 형태.">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#15141C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -44,8 +48,9 @@
   }
   @media (prefers-color-scheme:dark){ .topnav{background:rgba(27,26,35,0.85); border-bottom-color:var(--line-dark);} }
   .topnav .brand{
-    font-size:14px; letter-spacing:0.02em; color:var(--muted); margin-right:auto; display:flex; align-items:center; gap:6px;
+    font-size:14px; letter-spacing:0.02em; color:var(--muted); margin-right:auto; display:flex; align-items:center; gap:8px;
   }
+  .topnav .brand img{ width:22px; height:22px; border-radius:6px; display:block; }
   @media (prefers-color-scheme:dark){ .topnav .brand{color:var(--muted-dark);} }
   .topnav button{
     border:1px solid var(--line); background:transparent; color:var(--ink);
@@ -63,7 +68,7 @@
   }
 </style>
 <nav class="topnav">
-  <span class="brand">🙏 주섬주섬 청년부</span>
+  <span class="brand"><img src="/nav-logo.png" alt="주섬주섬 로고">주섬주섬 청년부</span>
   <button id="nav-submit" onclick="location.hash='#submit'">기도제목 올리기</button>
   <button id="nav-display" onclick="location.hash='#display'">중보기도 보기</button>
   <button id="nav-admin" onclick="location.hash='#admin'">관리자</button>
