@@ -10,6 +10,17 @@ const crypto = require('crypto');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// 관리자(삭제) 비밀번호. Railway 환경변수 ADMIN_PASSWORD로 지정하세요.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'jusum-admin';
+
+function requireAdmin(req, res, next) {
+  const pw = req.get('x-admin-password') || '';
+  if (pw !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: '비밀번호가 올바르지 않아요.' });
+  }
+  next();
+}
+
 // Railway에 볼륨을 붙이면 DATA_DIR을 그 마운트 경로(예: /data)로 지정해서
 // 재배포 후에도 데이터가 남도록 합니다. 지정 안 하면 ./data (휘발성).
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -76,8 +87,8 @@ app.post('/api/prayers', (req, res) => {
   res.status(201).json(entry);
 });
 
-// 기도제목 삭제 (제출자 본인 취소용)
-app.delete('/api/prayers/:id', (req, res) => {
+// 기도제목 삭제 — 관리자 비밀번호 필요 (장난/스팸 게시물 정리용)
+app.delete('/api/prayers/:id', requireAdmin, (req, res) => {
   const list = loadAll();
   const next = list.filter((p) => p.id !== req.params.id);
   if (next.length === list.length) {
@@ -85,6 +96,12 @@ app.delete('/api/prayers/:id', (req, res) => {
   }
   saveAll(next);
   res.status(204).end();
+});
+
+// 관리자: 전체 주차 통합 목록 (최신순) — 비밀번호 확인도 겸함
+app.get('/api/admin/prayers', requireAdmin, (req, res) => {
+  const list = loadAll().sort((a, b) => b.createdAt - a.createdAt);
+  res.json(list);
 });
 
 // 정적 파일 (프론트엔드)
