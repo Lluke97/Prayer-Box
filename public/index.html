@@ -156,7 +156,8 @@
 <!-- ===== Display view ===== -->
 <style>
   #view-display{
-    display:none; flex-direction:column; position:relative; min-height:calc(100vh - 57px);
+    display:none; flex-direction:column; position:relative;
+    min-height:calc(100vh - 57px); min-height:calc(100dvh - 57px);
     background:linear-gradient(180deg,#fbf8f1,#f3ecdd);
     overflow:hidden;
   }
@@ -242,13 +243,14 @@
   }
   @media (prefers-color-scheme:dark){ .disp-export-msg{ color:var(--muted-dark); } }
   @media (max-width:640px){
+    #view-display{ min-height:0; }
     .disp-topbar{ grid-template-columns:1fr; justify-items:center; text-align:center; row-gap:5px; padding:7px 12px; }
     .disp-hint{ justify-self:center; order:3; font-size:11px; }
     .disp-weekbar{ order:1; }
     .disp-right{ order:2; justify-content:center; }
     .disp-export-msg{ text-align:center; }
-    .disp-stage{ padding:10px 12px 76px; }
-    .disp-controls{ bottom:12px; }
+    .disp-stage{ flex:0 0 auto; padding:28px 12px 8px; min-height:0; }
+    .disp-controls{ position:static; margin:4px 0 16px; }
     .disp-controls button{ width:38px; height:38px; }
   }
 </style>
