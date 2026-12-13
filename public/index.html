@@ -183,7 +183,7 @@
   @media (prefers-color-scheme:dark){ .disp-card .quote-mark{ color:var(--accent-dark); } }
   .disp-card .disp-text{
     font-size:clamp(22px,4.2vw,40px); line-height:1.55; font-weight:500;
-    word-break:keep-all; white-space:pre-wrap;
+    word-break:keep-all; overflow-wrap:anywhere; white-space:pre-wrap;
   }
   .disp-card .disp-name{
     margin-top:16px; font-size:16px; color:var(--muted); letter-spacing:0.02em;
@@ -305,6 +305,7 @@
   @media (prefers-color-scheme:dark){ .admin-logout{ color:var(--muted-dark); } }
   .admin-item{
     border-bottom:1px solid var(--line); padding:12px 2px; font-size:14px; line-height:1.6;
+    overflow-wrap:anywhere;
   }
   @media (prefers-color-scheme:dark){ .admin-item{ border-color:var(--line-dark); } }
   .admin-item:last-child{ border-bottom:none; }
