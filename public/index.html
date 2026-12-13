@@ -151,11 +151,6 @@
     <button class="submit-btn" id="submit-btn" onclick="submitPrayer()">올리기</button>
     <div class="toast" id="toast"></div>
   </div>
-  <div class="recent" id="recent-wrap" style="display:none;">
-    <div class="week-bar" id="submit-week-label"></div>
-    <h2>이번 주에 올라온 기도제목</h2>
-    <div id="recent-list"></div>
-  </div>
 </div>
 
 <!-- ===== Display view ===== -->
@@ -396,7 +391,6 @@
     document.getElementById('nav-submit').classList.toggle('active', name==='submit');
     document.getElementById('nav-display').classList.toggle('active', name==='display');
     document.getElementById('nav-admin').classList.toggle('active', name==='admin');
-    if(name==='submit') renderRecent();
     if(name==='display') dispEnter(); else dispLeave();
     if(name==='admin') adminEnter();
     restartPoll(name);
@@ -432,31 +426,10 @@
       nameEl.value = '';
       toast.textContent = '기도제목이 올라갔어요 🙏';
       setTimeout(function(){ toast.textContent=''; }, 2500);
-      renderRecent();
     }).catch(function(err){
       toast.textContent = err.message || '등록에 실패했어요. 다시 시도해주세요.';
     }).finally(function(){
       if(btn) btn.disabled = false;
-    });
-  }
-  function renderRecent(){
-    var curWeekStart = startOfWeekLocal(Date.now());
-    var labelEl = document.getElementById('submit-week-label');
-    if(labelEl) labelEl.textContent = '이번 주 · ' + formatWeekLabel(curWeekStart);
-    return apiList(curWeekStart).then(function(list){
-      list = list.slice().sort(function(a,b){ return b.createdAt - a.createdAt; });
-      var wrap = document.getElementById('recent-wrap');
-      var el = document.getElementById('recent-list');
-      if(list.length === 0){ wrap.style.display = 'none'; return; }
-      wrap.style.display = 'block';
-      var shown = list.slice(0, 8);
-      el.innerHTML = shown.map(function(p){
-        var who = p.name ? escapeHtml(p.name) : '익명';
-        var when = new Date(p.createdAt).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
-        return '<div class="recent-item">' +
-          '<div class="meta"><span>' + who + ' · ' + when + '</span></div>' +
-          '<div>' + escapeHtml(p.text) + '</div></div>';
-      }).join('');
     });
   }
 
@@ -577,9 +550,7 @@
   function restartPoll(viewName){
     if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
     pollTimer = setInterval(function(){
-      if(document.getElementById('view-submit').style.display !== 'none'){
-        renderRecent();
-      } else if(document.getElementById('view-display').style.display !== 'none'){
+      if(document.getElementById('view-display').style.display !== 'none'){
         var prevCount = dispList.length;
         var prevIdx = dispIdx;
         refreshDispList().then(function(){
