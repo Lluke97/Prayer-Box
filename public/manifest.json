@@ -1,6 +1,6 @@
 {
-  "name": "주섬주섬 청년부 중보기도",
-  "short_name": "중보기도",
+  "name": "주섬주섬 기도함",
+  "short_name": "기도함",
   "description": "주섬주섬 청년부 기도제목 제출 + 예배중 프로젝션 디스플레이",
   "start_url": "/",
   "display": "standalone",
