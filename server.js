@@ -51,7 +51,8 @@ app.use(express.json({ limit: '200kb' }));
 
 // --- API ---
 
-// 특정 주(weekStart = 그 주 월요일 00:00 로컬 기준 epoch ms)의 기도제목 목록
+// 특정 주(weekStart = 그 주 일요일 00:00 로컬 기준 epoch ms)의 기도제목 목록
+// 저장된 weekStart가 아니라 작성 시각(createdAt)으로 걸러서, 예전(월요일 시작) 데이터도 그대로 보입니다.
 app.get('/api/prayers', (req, res) => {
   const weekStart = Number(req.query.weekStart);
   const list = loadAll();
@@ -59,7 +60,7 @@ app.get('/api/prayers', (req, res) => {
     return res.json(list.sort((a, b) => a.createdAt - b.createdAt));
   }
   const filtered = list
-    .filter((p) => p.weekStart === weekStart)
+    .filter((p) => p.createdAt >= weekStart && p.createdAt < weekStart + 7 * 24 * 60 * 60 * 1000)
     .sort((a, b) => a.createdAt - b.createdAt);
   res.json(filtered);
 });

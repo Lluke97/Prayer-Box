@@ -400,16 +400,14 @@
   function startOfWeekLocal(ts){
     var d = new Date(ts);
     d.setHours(0,0,0,0);
-    var day = d.getDay(); // 0=Sun..6=Sat
-    var diffToMonday = (day === 0) ? 6 : (day - 1);
-    d.setDate(d.getDate() - diffToMonday);
+    d.setDate(d.getDate() - d.getDay()); // 한 주는 일요일 시작 (0=Sun..6=Sat)
     return d.getTime();
   }
   function formatWeekLabel(startTs){
     var s = new Date(startTs);
     var e = new Date(startTs + 6*DAY_MS);
     function f(d){ return (d.getMonth()+1) + '/' + pad2(d.getDate()); }
-    return f(s) + '(월) ~ ' + f(e) + '(일)';
+    return f(s) + '(일) ~ ' + f(e) + '(토)';
   }
 
   // ---------- Routing ----------
@@ -828,7 +826,7 @@
       var fname = '중보기도_' + label.replace(/[^0-9]/g,'').slice(0,8);
 
       if(document.fonts){
-        var chars = '중보기도 이번 주 월 일 익명 KL OPEN UNION CHURCH —~·/0123456789' +
+        var chars = '중보기도 이번 주 토 일 익명 KL OPEN UNION CHURCH —~·/0123456789' +
           list.map(function(p){ return p.text + p.name; }).join('');
         await Promise.all([
           document.fonts.load('700 40px "Noto Sans KR"', chars),
@@ -920,7 +918,7 @@
     el.innerHTML = list.map(function(p){
       var who = p.name ? escapeHtml(p.name) : '익명';
       var when = new Date(p.createdAt).toLocaleString('ko-KR', {year:'numeric', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
-      var week = formatWeekLabel(p.weekStart);
+      var week = formatWeekLabel(startOfWeekLocal(p.createdAt));
       return '<div class="admin-item">' +
         '<div class="meta"><span>' + who + ' · ' + when + ' · ' + week + '</span>' +
         '<button class="del" onclick="adminDeletePrayer(\'' + p.id + '\')">삭제</button></div>' +
