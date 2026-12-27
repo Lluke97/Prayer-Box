@@ -750,47 +750,60 @@
   }
 
   // 5명이 한 페이지에 다 들어가도록 글자 크기를 자동으로 조절
+  // 가독성: 왼쪽에 이름, 오른쪽에 기도제목(왼쪽 정렬). 여백과 줄 간격은 좁게, 글자는 크게.
   function drawGroup(group, subtitle, pageNo, pageTotal){
     var c = newPage(), ctx = c.getContext('2d');
-    var top = 130, bottom = 1030, maxW = PAGE_W - 240;
-    drawText(ctx, '중보기도 · ' + subtitle, 68, '500 28px ' + F_SANS, '#8D8A98');
+    var left = 56, right = PAGE_W - 56, nameW = 250, textX = left + nameW + 34;
+    var top = 92, bottom = PAGE_H - 20, maxW = right - textX, pad = 12;
 
-    var size = 42, blocks, gap, total;
+    ctx.textAlign = 'left';
+    ctx.font = '700 30px ' + F_SANS; ctx.fillStyle = '#D9B98A';
+    ctx.fillText('중보기도 · ' + subtitle, left, 50);
+    ctx.textAlign = 'right';
+    ctx.font = '500 26px ' + F_SANS; ctx.fillStyle = '#A8A5B5';
+    ctx.fillText(pageNo + ' / ' + pageTotal, right, 50);
+    ctx.textAlign = 'left';
+
+    var size = 60, lineH, blocks, total;
     while(true){
-      var lineH = size * 1.35, nameH = size * 0.95;
-      gap = size * 0.9;
+      lineH = size * 1.28;
       ctx.font = '700 ' + size + 'px ' + F_SANS;
       blocks = group.map(function(p){
         var lines = wrapLines(ctx, p.text, maxW);
-        return { p:p, lines:lines, h: lines.length * lineH + nameH };
+        return { p:p, lines:lines, h: lines.length * lineH + pad*2 };
       });
-      total = blocks.reduce(function(sum, b){ return sum + b.h; }, 0) + gap * (blocks.length - 1);
-      if(total <= bottom - top || size <= 12) break;
+      total = blocks.reduce(function(sum, b){ return sum + b.h; }, 0);
+      if(total <= bottom - top || size <= 14) break;
       size -= 1;
     }
 
+    // 남는 공간은 5칸에 고르게 나눠줌 (인원이 적은 마지막 페이지도 같은 칸 높이)
+    var extra = Math.max(0, bottom - top - total) / PER_PAGE;
     // 줄바꿈을 아주 많이 넣은 경우에도 페이지 밖으로 잘리지 않도록 전체를 축소
     var scale = Math.min(1, (bottom - top) / total);
     ctx.save();
-    ctx.translate(PAGE_W/2 * (1 - scale), top + Math.max(0, (bottom - top - total) / 2));
+    ctx.translate(PAGE_W/2 * (1 - scale), top);
     ctx.scale(scale, scale);
     var y = 0;
-    blocks.forEach(function(b, i){
-      b.lines.forEach(function(line){
-        drawText(ctx, line, y + lineH/2, '700 ' + size + 'px ' + F_SANS, '#EFE9DD');
-        y += lineH;
-      });
-      drawText(ctx, '— ' + (b.p.name || '익명'), y + nameH/2, '500 ' + Math.max(12, Math.round(size*0.6)) + 'px ' + F_SANS, '#8D8A98');
-      y += nameH;
-      if(i < blocks.length - 1){
-        ctx.fillStyle = '#3a3845';
-        ctx.fillRect(PAGE_W/2 - 40, y + gap/2, 80, 2);
-        y += gap;
-      }
+    blocks.forEach(function(b){
+      var h = b.h + extra, mid = y + h/2;
+      ctx.fillStyle = '#3a3845';
+      ctx.fillRect(left, y, right - left, 2);
+
+      var who = b.p.name || '익명', nameSize = Math.max(28, Math.min(40, size * 0.8));
+      ctx.font = '700 ' + nameSize + 'px ' + F_SANS;
+      var w = ctx.measureText(who).width;
+      if(w > nameW){ nameSize *= nameW / w; ctx.font = '700 ' + nameSize + 'px ' + F_SANS; }
+      ctx.fillStyle = '#D9B98A';
+      ctx.fillText(who, left, mid);
+
+      ctx.font = '700 ' + size + 'px ' + F_SANS;
+      ctx.fillStyle = '#FFFFFF';
+      var ty = mid - (b.lines.length - 1) * lineH / 2;
+      b.lines.forEach(function(line, j){ ctx.fillText(line, textX, ty + j * lineH); });
+      y += h;
     });
     ctx.restore();
-
-    drawText(ctx, pageNo + ' / ' + pageTotal, 1054, '400 22px ' + F_SANS, '#8D8A98');
     return c;
   }
 
